@@ -127,6 +127,7 @@ web-technologies-mcp-erp/
 ├── scripts/
 │   ├── lib/
 │   ├── setup-erpnext.sh
+│   ├── start-all.sh
 │   ├── start-erpnext.sh
 │   ├── stop-erpnext.sh
 │   ├── reset-erpnext.sh
@@ -250,6 +251,12 @@ Start the environment:
 
 ```bash
 ./scripts/start-erpnext.sh
+```
+
+Or start ERPNext together with the chat (builds the MCP server and the chat host, enables the chat button and runs the host in the foreground; Ctrl+C stops only the host):
+
+```bash
+./scripts/start-all.sh
 ```
 
 Check the container status:
