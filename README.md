@@ -135,6 +135,8 @@ web-technologies-mcp-erp/
 │   └── setup-chat-widget.sh
 │
 ├── docs/
+│   ├── demo-data.md
+│   ├── *.csv
 │   ├── migration-ofbiz-to-erpnext.md
 │   ├── setup-erpnext.md
 │   └── archive/
@@ -237,13 +239,13 @@ http://localhost:8080
 
 Log in using the configured administrator credentials and complete the ERPNext setup wizard if necessary.
 
-After the setup wizard, load the workshop demo data (30 items `MCP-EL-001` … `MCP-EL-030` from `docs/erpnext_dummy_items.csv` and their stock from `docs/Stock Entry - Demo Material Receipts.csv`):
+After the setup wizard, load the workshop demo data (items, prices, stock in two warehouses and dated stock movements from the CSVs in `docs/`):
 
 ```bash
 ./scripts/seed-demo-data.sh
 ```
 
-The script is safe to run repeatedly: existing items and stock are kept. If the CSV warehouse `Stores - MCP` does not exist (e.g. German site: `Lagerräume - MCP`), the company's stores warehouse in the site language is used.
+The script is safe to run repeatedly: existing data is kept. [docs/demo-data.md](docs/demo-data.md) describes the data set, its edge cases, the optional prompt-injection item (`--with-injection`) and example questions with expected answers.
 
 ## Starting and stopping ERPNext
 
