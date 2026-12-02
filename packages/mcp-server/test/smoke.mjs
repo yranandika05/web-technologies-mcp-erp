@@ -18,10 +18,10 @@ try {
       assert.equal(data.itemName, 'Wireless Mouse');
       assert.equal(data.isStockItem, true);
     } else {
-      // Checks the stated demo quantity across returned warehouses; no warehouse name is hard-coded.
+      // Demo quantity after the seeded movements (docs/demo-data.md): 24 + 5 in two warehouses.
       assert.ok(data.warehouses.length > 0, 'The demo item has no inventory records.');
-      assert.equal(data.warehouses.reduce((sum, row) => sum + row.actualQty, 0), 48);
-      assert.equal(data.warehouses.reduce((sum, row) => sum + row.projectedQty, 0), 48);
+      assert.equal(data.warehouses.reduce((sum, row) => sum + row.actualQty, 0), 29);
+      assert.equal(data.warehouses.reduce((sum, row) => sum + row.projectedQty, 0), 29);
       assert.equal(data.warehouses.reduce((sum, row) => sum + row.reservedQty, 0), 0);
     }
     console.log(`PASS: ${name}(${itemCode}).`);
