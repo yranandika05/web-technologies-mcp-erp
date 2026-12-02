@@ -1,12 +1,13 @@
-"""Seeds the ERPNext demo data from docs/*.csv: the MCP-EL-* items and their opening stock.
+"""Seeds the ERPNext demo data from docs/*.csv (described in docs/demo-data.md).
 
 Runs inside the backend container (started by scripts/seed-demo-data.sh):
-    python - <site> <items.csv> <stock.csv>  (cwd: ~/frappe-bench/sites)
+    python - <site> <csv-dir>  (cwd: ~/frappe-bench/sites)
 
-Safe to run repeatedly: existing items are kept, and an item only gets stock booked when it has
-no stock ledger entries yet.
+Safe to run repeatedly: existing items are kept, an item only gets opening stock when it has
+no stock ledger entries yet, and a price is only added when the item has none in that price list.
 """
 import csv
+import os
 import sys
 
 import frappe
@@ -86,21 +87,50 @@ def seed_stock(rows):
           f"{len(rows) - len(todo)} already had stock.")
 
 
-def main(site, items_csv, stock_csv):
+def resolve_price_list(kind):
+    """kind is "buying" or "selling"; the default lists are named in the site language."""
+    names = frappe.get_all("Price List", filters={kind: 1, "enabled": 1}, pluck="name", order_by="creation")
+    if not names:
+        sys.exit(f"No enabled {kind} price list found.")
+    return names[0]
+
+
+def seed_prices(rows):
+    created = 0
+    for column, kind in (("Buying Rate", "buying"), ("Selling Rate", "selling")):
+        price_list = resolve_price_list(kind)
+        for row in rows:
+            if frappe.db.exists("Item Price", {"item_code": row["Item Code"], "price_list": price_list}):
+                continue
+            frappe.get_doc({
+                "doctype": "Item Price",
+                "item_code": row["Item Code"],
+                "price_list": price_list,
+                "price_list_rate": float(row[column]),
+            }).insert()
+            created += 1
+    print(f"Prices: {created} created, {2 * len(rows) - created} already there.")
+
+
+def main(site, csv_dir):
+    def read(name):
+        return read_csv(os.path.join(csv_dir, name))
+
     frappe.init(site=site, sites_path=".")
     frappe.connect()
     try:
         frappe.set_user("Administrator")
         # Translate "Stores" etc. like the setup wizard did.
         frappe.local.lang = frappe.db.get_default("lang") or "en"
-        seed_items(read_csv(items_csv))
-        seed_stock(read_csv(stock_csv))
+        seed_items(read("erpnext_dummy_items.csv"))
+        seed_stock(read("Stock Entry - Demo Material Receipts.csv"))
+        seed_prices(read("demo-item-prices.csv"))
         frappe.db.commit()
     finally:
         frappe.destroy()
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
-        sys.exit("Usage: python - <site> <items.csv> <stock.csv>")
+    if len(sys.argv) != 3:
+        sys.exit("Usage: python - <site> <csv-dir>")
     main(*sys.argv[1:])
