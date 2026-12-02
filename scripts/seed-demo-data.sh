@@ -13,6 +13,7 @@ csv_files=(
   "erpnext_dummy_items.csv"
   "Stock Entry - Demo Material Receipts.csv"
   "demo-item-prices.csv"
+  "demo-stock-movements.csv"
 )
 
 # Copy the CSVs into the container via stdin (works the same on Linux, macOS and Git Bash).

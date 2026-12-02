@@ -12,6 +12,9 @@ import sys
 
 import frappe
 from frappe import _
+from frappe.utils import add_days, getdate, today
+
+OPENING_DAYS_AGO = 60
 
 
 def read_csv(path):
@@ -29,15 +32,22 @@ def resolve_company(name):
     return default
 
 
-def resolve_warehouse(name, company):
-    """The CSV says "Stores - MCP"; ERPNext names that warehouse in the site language."""
+def resolve_warehouse(name, company, label="Stores"):
+    """The CSV says "Stores - MCP"; ERPNext names its default warehouses in the site language."""
     if name and frappe.db.exists("Warehouse", name):
         return name
-    stores = frappe.db.get_value(
-        "Warehouse", {"company": company, "warehouse_name": _("Stores"), "is_group": 0}, "name")
-    if not stores:
-        sys.exit(f'Warehouse "{name}" not found and company "{company}" has no "{_("Stores")}" warehouse.')
-    return stores
+    warehouse = frappe.db.get_value(
+        "Warehouse", {"company": company, "warehouse_name": _(label), "is_group": 0}, "name")
+    if not warehouse:
+        sys.exit(f'Warehouse "{name or label}" not found and company "{company}" has no "{_(label)}" warehouse.')
+    return warehouse
+
+
+def posting_fields(date):
+    """Backdated entries need set_posting_time; today's entries use the current time."""
+    if getdate(date) >= getdate(today()):
+        return {}
+    return {"set_posting_time": 1, "posting_date": date, "posting_time": "12:00:00"}
 
 
 def seed_item_groups(rows):
@@ -105,6 +115,7 @@ def seed_stock(rows, company, warehouse):
         "company": company,
         "to_warehouse": warehouse,
         "remarks": "MCP workshop demo data (scripts/seed-demo-data.sh)",
+        **posting_fields(add_days(today(), -OPENING_DAYS_AGO)),
         "items": [{
             "item_code": row["Item Code (Items)"],
             "qty": float(row["Qty (Items)"]),
@@ -118,6 +129,42 @@ def seed_stock(rows, company, warehouse):
     entry.submit()
     print(f"Stock: {len(todo)} items booked into {warehouse} ({entry.name}), "
           f"{len(rows) - len(todo)} already had stock.")
+
+
+def seed_movements(rows, company, warehouses):
+    """Books each movement as its own Stock Entry, marked by its key in the remarks.
+
+    The posting date is "Days Ago" before today, but never before the item's opening stock: on
+    an installation seeded before the movements existed they all land on later dates.
+    """
+    created = 0
+    for row in sorted(rows, key=lambda r: -int(r["Days Ago"])):
+        remarks = f"MCP demo movement {row['Key']}"
+        if frappe.db.exists("Stock Entry", {"remarks": remarks, "docstatus": 1}):
+            continue
+        opening = frappe.db.get_value("Stock Ledger Entry", {"item_code": row["Item Code"], "is_cancelled": 0},
+                                      "posting_date", order_by="posting_date asc")
+        date = max(getdate(add_days(today(), -int(row["Days Ago"]))), getdate(opening or today()))
+        source = warehouses.get(row["From"])
+        target = warehouses.get(row["To"])
+        item = {"item_code": row["Item Code"], "qty": float(row["Qty"]),
+                "s_warehouse": source, "t_warehouse": target}
+        if row["Rate"]:
+            item["basic_rate"] = float(row["Rate"])
+        entry = frappe.get_doc({
+            "doctype": "Stock Entry",
+            "stock_entry_type": row["Type"],
+            "company": company,
+            "from_warehouse": source,
+            "to_warehouse": target,
+            "remarks": remarks,
+            "items": [item],
+            **posting_fields(date),
+        })
+        entry.insert()
+        entry.submit()
+        created += 1
+    print(f"Movements: {created} booked, {len(rows) - created} already there.")
 
 
 def resolve_price_list(kind):
@@ -160,6 +207,8 @@ def main(site, csv_dir):
         stores = resolve_warehouse(stock_rows[0]["Default Target Warehouse"], company)
         seed_items(read("erpnext_dummy_items.csv"), stores)
         seed_stock(stock_rows, company, stores)
+        warehouses = {"stores": stores, "finished": resolve_warehouse(None, company, "Finished Goods")}
+        seed_movements(read("demo-stock-movements.csv"), company, warehouses)
         seed_prices(read("demo-item-prices.csv"))
         frappe.db.commit()
     finally:
