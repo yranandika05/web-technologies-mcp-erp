@@ -20,24 +20,6 @@ def read_csv(path):
         return list(csv.DictReader(file))
 
 
-def seed_items(rows):
-    created = 0
-    for row in rows:
-        if frappe.db.exists("Item", row["Item Code"]):
-            continue
-        frappe.get_doc({
-            "doctype": "Item",
-            "item_code": row["Item Code"],
-            "item_name": row["Item Name"],
-            "item_group": row["Item Group"],
-            "stock_uom": row["Default Unit of Measure"],
-            "is_stock_item": int(row["Maintain Stock"] or 0),
-            "description": row["Description"],
-        }).insert()
-        created += 1
-    print(f"Items: {created} created, {len(rows) - created} already there.")
-
-
 def resolve_company(name):
     if name and frappe.db.exists("Company", name):
         return name
@@ -58,9 +40,60 @@ def resolve_warehouse(name, company):
     return stores
 
 
-def seed_stock(rows):
-    company = resolve_company(rows[0]["Company"])
-    warehouse = resolve_warehouse(rows[0]["Default Target Warehouse"], company)
+def seed_item_groups(rows):
+    """Creates the item groups of the CSV below the root group ("All Item Groups" in the site language)."""
+    root = frappe.db.get_value("Item Group", {"lft": 1}, "name")
+    for group in sorted({row["Item Group"] for row in rows}):
+        if not frappe.db.exists("Item Group", group):
+            frappe.get_doc({"doctype": "Item Group", "item_group_name": group,
+                            "parent_item_group": root, "is_group": 0}).insert()
+
+
+def item_fields(row, warehouse):
+    level = row.get("Reorder Level")
+    reorder = [{"warehouse": warehouse, "warehouse_reorder_level": float(level),
+                "warehouse_reorder_qty": float(row["Reorder Qty"]),
+                "material_request_type": "Purchase"}] if level else []
+    return {
+        "item_name": row["Item Name"],
+        "item_group": row["Item Group"],
+        "stock_uom": row["Default Unit of Measure"],
+        "is_stock_item": int(row["Maintain Stock"] or 0),
+        "disabled": int(row.get("Disabled") or 0),
+        "description": row["Description"],
+        "reorder_levels": reorder,
+    }
+
+
+def sync_existing_item(row, warehouse):
+    """Brings group, disabled flag and reorder level of an existing item in line with the CSV."""
+    item = frappe.get_doc("Item", row["Item Code"])
+    wanted = item_fields(row, warehouse)
+    current_reorder = [(r.warehouse, r.warehouse_reorder_level, r.warehouse_reorder_qty) for r in item.reorder_levels]
+    wanted_reorder = [(r["warehouse"], r["warehouse_reorder_level"], r["warehouse_reorder_qty"])
+                      for r in wanted["reorder_levels"]]
+    if (item.item_group, item.disabled, current_reorder) == (wanted["item_group"], wanted["disabled"], wanted_reorder):
+        return False
+    item.item_group = wanted["item_group"]
+    item.disabled = wanted["disabled"]
+    item.set("reorder_levels", wanted["reorder_levels"])
+    item.save()
+    return True
+
+
+def seed_items(rows, warehouse):
+    seed_item_groups(rows)
+    created = updated = 0
+    for row in rows:
+        if frappe.db.exists("Item", row["Item Code"]):
+            updated += sync_existing_item(row, warehouse)
+            continue
+        frappe.get_doc({"doctype": "Item", "item_code": row["Item Code"], **item_fields(row, warehouse)}).insert()
+        created += 1
+    print(f"Items: {created} created, {updated} updated, {len(rows) - created - updated} unchanged.")
+
+
+def seed_stock(rows, company, warehouse):
     todo = [row for row in rows
             if not frappe.db.exists("Stock Ledger Entry", {"item_code": row["Item Code (Items)"], "is_cancelled": 0})]
     if not todo:
@@ -122,8 +155,11 @@ def main(site, csv_dir):
         frappe.set_user("Administrator")
         # Translate "Stores" etc. like the setup wizard did.
         frappe.local.lang = frappe.db.get_default("lang") or "en"
-        seed_items(read("erpnext_dummy_items.csv"))
-        seed_stock(read("Stock Entry - Demo Material Receipts.csv"))
+        stock_rows = read("Stock Entry - Demo Material Receipts.csv")
+        company = resolve_company(stock_rows[0]["Company"])
+        stores = resolve_warehouse(stock_rows[0]["Default Target Warehouse"], company)
+        seed_items(read("erpnext_dummy_items.csv"), stores)
+        seed_stock(stock_rows, company, stores)
         seed_prices(read("demo-item-prices.csv"))
         frappe.db.commit()
     finally:
