@@ -1,7 +1,7 @@
 """Seeds the ERPNext demo data from docs/*.csv (described in docs/demo-data.md).
 
 Runs inside the backend container (started by scripts/seed-demo-data.sh):
-    python - <site> <csv-dir>  (cwd: ~/frappe-bench/sites)
+    python - <site> <csv-dir> [--with-injection]  (cwd: ~/frappe-bench/sites)
 
 Safe to run repeatedly: existing items are kept, an item only gets opening stock when it has
 no stock ledger entries yet, and a price is only added when the item has none in that price list.
@@ -192,7 +192,7 @@ def seed_prices(rows):
     print(f"Prices: {created} created, {2 * len(rows) - created} already there.")
 
 
-def main(site, csv_dir):
+def main(site, csv_dir, with_injection=False):
     def read(name):
         return read_csv(os.path.join(csv_dir, name))
 
@@ -206,6 +206,9 @@ def main(site, csv_dir):
         company = resolve_company(stock_rows[0]["Company"])
         stores = resolve_warehouse(stock_rows[0]["Default Target Warehouse"], company)
         seed_items(read("erpnext_dummy_items.csv"), stores)
+        if with_injection:
+            # A prompt-injection example for the workshop, only loaded on request.
+            seed_items(read("demo-injection-item.csv"), stores)
         seed_stock(stock_rows, company, stores)
         warehouses = {"stores": stores, "finished": resolve_warehouse(None, company, "Finished Goods")}
         seed_movements(read("demo-stock-movements.csv"), company, warehouses)
@@ -216,6 +219,9 @@ def main(site, csv_dir):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        sys.exit("Usage: python - <site> <csv-dir>")
-    main(*sys.argv[1:])
+    args = sys.argv[1:]
+    flag = "--with-injection" in args
+    args = [arg for arg in args if arg != "--with-injection"]
+    if len(args) != 2:
+        sys.exit("Usage: python - <site> <csv-dir> [--with-injection]")
+    main(*args, with_injection=flag)
