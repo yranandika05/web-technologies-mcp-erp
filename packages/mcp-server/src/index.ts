@@ -3,6 +3,10 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { ErpnextError, readConfig } from './erpnext.js';
 import { registerProductInformation } from './tools/get-product-information.js';
 import { registerProductInventory } from './tools/get-product-inventory.js';
+import { registerProductPrices } from './tools/get-product-prices.js';
+import { registerListProducts } from './tools/list-products.js';
+import { registerSearchInventory } from './tools/search-inventory.js';
+import { registerSearchProducts } from './tools/search-products.js';
 
 try {
   const config = readConfig();
@@ -13,6 +17,10 @@ try {
     );
     registerProductInformation(server, config);
     registerProductInventory(server, config);
+    registerSearchProducts(server, config);
+    registerListProducts(server, config);
+    registerSearchInventory(server, config);
+    registerProductPrices(server, config);
     return server;
   }, {
     legacy: 'reject',
