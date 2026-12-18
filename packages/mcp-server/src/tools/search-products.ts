@@ -6,7 +6,7 @@ import { readOnlyAnnotations, toolResult } from './result.js';
 
 export function registerSearchProducts(server: McpServer, config: ErpnextConfig): void {
   server.registerTool('search_products', {
-    description: 'Find ERPNext item codes by exact or partial product name or code. Use this before calling product details, inventory or prices when the user gives a name. Search terms should match the language of the catalogue. Exact matches come first. Use the returned itemCode and clarify ambiguous matches with the user.',
+    description: 'Find ERPNext item codes by exact or partial product name or code. Use this before calling product details, inventory or prices when the user gives a name. The catalogue is in English and product names are singular: if the user names a product in another language or in the plural, translate the term to the English singular first (for example the German word Mäuse becomes mouse). If nothing matches, retry once with a shorter English term before reporting that nothing was found. Exact matches come first. Use the returned itemCode and clarify ambiguous matches with the user.',
     inputSchema: z.object({
       query: z.string().trim().min(1).max(140).describe('Product name, item code or text fragment, for example Wireless Mouse'),
       limit: z.int().min(1).max(50).default(10).describe('Maximum number of products to return'),
@@ -37,7 +37,7 @@ export function registerSearchProducts(server: McpServer, config: ErpnextConfig)
     const products = [...exact, ...partial].slice(0, limit).map(toProduct);
     return {
       query, products, hasMore: exact.length + partial.length > limit,
-      ...(products.length === 0 && { message: 'No enabled products matched the name or code.' }),
+      ...(products.length === 0 && { message: 'No enabled products matched the name or code. The catalogue is in English: retry once with the English singular term before telling the user that nothing was found.' }),
     };
   }));
 }
