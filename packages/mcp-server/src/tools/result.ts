@@ -8,6 +8,17 @@ export const itemInput = z.object({
     .describe('ERPNext Item code, for example MCP-EL-001'),
 });
 
+export const pagingInput = z.object({
+  limit: z.int().min(1).max(50).default(20).describe('Maximum number of results in this page'),
+  offset: z.int().nonnegative().default(0).describe('Start of this page. Use nextOffset from the previous result.'),
+});
+
+export const pagingOutput = z.object({
+  offset: z.int().nonnegative(),
+  nextOffset: z.int().nonnegative().nullable(),
+  message: z.string().optional(),
+});
+
 export const readOnlyAnnotations = {
   readOnlyHint: true,
   destructiveHint: false,

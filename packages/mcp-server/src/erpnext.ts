@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { loadEnvFile } from 'node:process';
 import { fileURLToPath } from 'node:url';
-import type { z } from 'zod/v4';
+import * as z from 'zod/v4';
 
 export interface ErpnextConfig {
   baseUrl: URL;
@@ -71,7 +71,7 @@ export async function erpnextGet<T>(
     // Never return ERPNext exception bodies: they can contain sensitive internals.
     await response.body?.cancel();
     if (response.status === 401) throw new ErpnextError('ERPNext authentication failed. Check ERPNEXT_API_KEY and ERPNEXT_API_SECRET.');
-    if (response.status === 403) throw new ErpnextError('ERPNext permission denied. Check the API user’s read permissions for Item and Bin.');
+    if (response.status === 403) throw new ErpnextError('ERPNext permission denied. Check the API user’s read permissions for the requested resource.');
     if (response.status === 404) throw new ErpnextError('ERPNext resource was not found. Check itemCode.');
     if (response.status >= 500) throw new ErpnextError('ERPNext is unavailable or returned a server error. Try again when the service is healthy.');
     throw new ErpnextError(`ERPNext rejected the request (HTTP ${response.status}).`);
@@ -85,4 +85,34 @@ export async function erpnextGet<T>(
   const parsed = schema.safeParse(body);
   if (!parsed.success) throw new ErpnextError('ERPNext returned an unexpected response. Required fields are missing or have invalid types.');
   return parsed.data;
+}
+
+type ListFilter = [field: string, operator: '=' | '!=' | 'like', value: string | number];
+
+interface ListQuery {
+  fields: readonly string[];
+  filters?: ListFilter[];
+  orFilters?: ListFilter[];
+  orderBy: string;
+  limit: number;
+  offset?: number;
+}
+
+export async function erpnextList<T>(
+  config: ErpnextConfig,
+  doctype: string,
+  rowSchema: z.ZodType<T>,
+  query: ListQuery,
+  signal: AbortSignal,
+): Promise<T[]> {
+  const params: Record<string, string> = {
+    fields: JSON.stringify(query.fields),
+    order_by: query.orderBy,
+    limit_page_length: String(query.limit),
+    limit_start: String(query.offset ?? 0),
+  };
+  if (query.filters?.length) params.filters = JSON.stringify(query.filters);
+  if (query.orFilters?.length) params.or_filters = JSON.stringify(query.orFilters);
+  const { data } = await erpnextGet(config, doctype, z.object({ data: z.array(rowSchema).max(query.limit) }), params, signal);
+  return data;
 }

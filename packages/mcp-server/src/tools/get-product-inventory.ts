@@ -3,12 +3,11 @@ import * as z from 'zod/v4';
 import { erpnextGet, ErpnextError, type ErpnextConfig } from '../erpnext.js';
 import { itemInput, readOnlyAnnotations, toolResult } from './result.js';
 
+export const actualBinRow = z.object({
+  item_code: z.string().min(1), warehouse: z.string().min(1), actual_qty: z.number(),
+});
 const binResponse = z.object({
-  data: z.array(z.object({
-    item_code: z.string().min(1),
-    warehouse: z.string().min(1),
-    actual_qty: z.number(), projected_qty: z.number(), reserved_qty: z.number(),
-  })),
+  data: z.array(actualBinRow.extend({ projected_qty: z.number(), reserved_qty: z.number() })),
 });
 const warehouseSchema = z.object({
   warehouse: z.string(), actualQty: z.number(), projectedQty: z.number(), reservedQty: z.number(),
@@ -16,7 +15,7 @@ const warehouseSchema = z.object({
 
 export function registerProductInventory(server: McpServer, config: ErpnextConfig): void {
   server.registerTool('get_product_inventory', {
-    description: 'Retrieve current inventory quantities for an ERPNext item across its warehouses: actual, projected and reserved quantities. Use this for stock questions, not item descriptions. An empty warehouses list means no inventory records were found; it does not confirm whether the Item exists.',
+    description: 'Get per-warehouse quantities for a known ERPNext item code. Use actualQty for current physical stock. Projected and reserved quantities are separate fields. Use search_products to resolve a product name first. An empty warehouses list means no visible Bin records and leaves Item existence unconfirmed.',
     inputSchema: itemInput,
     outputSchema: z.object({
       itemCode: z.string(), warehouses: z.array(warehouseSchema), message: z.string().optional(),
