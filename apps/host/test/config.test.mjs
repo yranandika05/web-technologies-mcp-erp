@@ -40,3 +40,17 @@ test('invalid port and URL are rejected', () => {
   assert.throws(() => readHostConfig({ NIM_API_KEY: 'x', CHAT_HOST_PORT: 'abc' }), /CHAT_HOST_PORT/);
   assert.throws(() => readHostConfig({ NIM_API_KEY: 'x', NIM_BASE_URL: 'not a url' }), /NIM_BASE_URL/);
 });
+
+test('ERPNEXT_PUBLIC_URL overrides the embedding origin when the host reaches ERPNext internally', () => {
+  const config = readHostConfig({
+    NIM_API_KEY: 'x', ERPNEXT_BASE_URL: 'http://frontend:8080', ERPNEXT_PUBLIC_URL: 'http://localhost:8080/app',
+  });
+  assert.deepEqual(config.frameAncestors, ['http://localhost:8080']);
+  assert.throws(() => readHostConfig({ NIM_API_KEY: 'x', ERPNEXT_PUBLIC_URL: 'nope' }), /ERPNEXT_PUBLIC_URL/);
+});
+
+test('binds to 127.0.0.1 by default; CHAT_HOST_BIND accepts IP addresses only', () => {
+  assert.equal(readHostConfig({ NIM_API_KEY: 'x' }).bindAddress, '127.0.0.1');
+  assert.equal(readHostConfig({ NIM_API_KEY: 'x', CHAT_HOST_BIND: '0.0.0.0' }).bindAddress, '0.0.0.0');
+  assert.throws(() => readHostConfig({ NIM_API_KEY: 'x', CHAT_HOST_BIND: 'everywhere' }), /CHAT_HOST_BIND/);
+});

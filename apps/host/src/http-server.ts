@@ -126,10 +126,11 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
 }
 
 /**
- * Starts the server on 127.0.0.1 only (the chat can use the ERP credentials of the MCP servers).
+ * Starts the server on the given address. Use 127.0.0.1 outside a container: the chat can use
+ * the ERP credentials of the MCP servers. Docker publishes the port on 127.0.0.1 as well.
  * Turns the common "port already in use" error into a message that says what to do.
  */
-export function listenOnLocalhost(server: Server, port: number): Promise<void> {
+export function listenChatServer(server: Server, port: number, host: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const onError = (error: NodeJS.ErrnoException) => {
       server.off('listening', onListening);
@@ -144,6 +145,6 @@ export function listenOnLocalhost(server: Server, port: number): Promise<void> {
     };
     server.once('error', onError);
     server.once('listening', onListening);
-    server.listen(port, '127.0.0.1');
+    server.listen(port, host);
   });
 }

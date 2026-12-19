@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { McpClientManager } from './client-manager.js';
 import { ConfigError, loadRootEnv, readHostConfig } from './config.js';
-import { createChatServer, listenOnLocalhost } from './http-server.js';
+import { createChatServer, listenChatServer } from './http-server.js';
 import { NimProvider } from './llm/nim-provider.js';
 import { loadServersConfig } from './servers-config.js';
 
@@ -26,7 +26,7 @@ try {
   const http = createChatServer({
     llm, tools: manager, staticDir: FRONTEND_DIR, model: config.nim.model, frameAncestors: config.frameAncestors,
   });
-  await listenOnLocalhost(http, config.port);
+  await listenChatServer(http, config.port, config.bindAddress);
   console.log(`MCP chat host running at http://localhost:${config.port} (model ${config.nim.model})`);
 
   const shutdown = () => {

@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { isIP } from 'node:net';
 import { loadEnvFile } from 'node:process';
 import { fileURLToPath } from 'node:url';
 
@@ -15,6 +16,8 @@ export interface NimConfig {
 export interface HostConfig {
   nim: NimConfig;
   port: number;
+  /** IP address the HTTP server listens on; 0.0.0.0 only inside a container. */
+  bindAddress: string;
   /** Origins allowed to show the chat in an iframe (the ERPNext UI). */
   frameAncestors: string[];
 }
@@ -50,17 +53,25 @@ export function readHostConfig(env: NodeJS.ProcessEnv = process.env): HostConfig
     throw new ConfigError(`CHAT_HOST_PORT must be a port number, got: ${rawPort}`);
   }
 
-  const erpnextUrl = value('ERPNEXT_BASE_URL') ?? 'http://localhost:8080';
+  const bindAddress = value('CHAT_HOST_BIND') ?? '127.0.0.1';
+  if (!isIP(bindAddress)) {
+    throw new ConfigError(`CHAT_HOST_BIND must be an IP address, got: ${bindAddress}`);
+  }
+
+  // The browser opens ERPNext at the public URL; in Docker the MCP server uses an internal one.
+  const publicVar = value('ERPNEXT_PUBLIC_URL') ? 'ERPNEXT_PUBLIC_URL' : 'ERPNEXT_BASE_URL';
+  const erpnextUrl = value(publicVar) ?? 'http://localhost:8080';
   let erpnextOrigin: string;
   try {
     erpnextOrigin = new URL(erpnextUrl).origin;
   } catch {
-    throw new ConfigError(`ERPNEXT_BASE_URL is not a valid URL: ${erpnextUrl}`);
+    throw new ConfigError(`${publicVar} is not a valid URL: ${erpnextUrl}`);
   }
 
   return {
     nim: { baseUrl, apiKey, model: value('NIM_MODEL') ?? DEFAULT_MODEL },
     port,
+    bindAddress,
     frameAncestors: [erpnextOrigin],
   };
 }
