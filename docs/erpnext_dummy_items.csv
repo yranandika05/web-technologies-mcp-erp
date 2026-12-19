@@ -1,31 +1,34 @@
-﻿Item Code,Item Name,Item Group,Default Unit of Measure,Maintain Stock,Description
-MCP-EL-001,Wireless Mouse,Products,Nos,1,Compact wireless mouse for office use.
-MCP-EL-002,Mechanical Keyboard,Products,Nos,1,Mechanical USB keyboard with tactile switches.
-MCP-EL-003,USB-C Hub,Products,Nos,1,Multi-port USB-C hub for laptops.
-MCP-EL-004,27 Inch Monitor,Products,Nos,1,27-inch office monitor.
-MCP-EL-005,Laptop Stand,Products,Nos,1,Adjustable aluminum laptop stand.
-MCP-EL-006,USB-C Charger 65W,Products,Nos,1,65W USB-C power adapter.
-MCP-EL-007,Webcam Full HD,Products,Nos,1,1080p USB webcam.
-MCP-EL-008,Bluetooth Headset,Products,Nos,1,Wireless headset with microphone.
-MCP-EL-009,External SSD 1TB,Products,Nos,1,Portable 1 TB USB-C SSD.
-MCP-EL-010,Ethernet Adapter,Products,Nos,1,USB-C to Gigabit Ethernet adapter.
-MCP-OF-001,A4 Printer Paper,Products,Nos,1,Pack of A4 office printer paper.
-MCP-OF-002,Blue Ballpoint Pens,Products,Nos,1,Box of blue ballpoint pens.
-MCP-OF-003,Permanent Marker Set,Products,Nos,1,Set of permanent markers.
-MCP-OF-004,Sticky Notes,Products,Nos,1,Pack of colored sticky notes.
-MCP-OF-005,Document Folder,Products,Nos,1,A4 document folder for office use.
-MCP-OF-006,Desk Organizer,Products,Nos,1,Desktop organizer for stationery.
-MCP-TO-001,Cordless Drill,Products,Nos,1,Battery-powered cordless drill.
-MCP-TO-002,Screwdriver Set,Products,Nos,1,Multi-piece screwdriver set.
-MCP-TO-003,Digital Multimeter,Products,Nos,1,Digital electrical multimeter.
-MCP-TO-004,Measuring Tape 5m,Products,Nos,1,Five meter measuring tape.
-MCP-TO-005,Safety Gloves,Products,Nos,1,Pair of general-purpose safety gloves.
-MCP-TO-006,Protective Goggles,Products,Nos,1,Protective safety goggles.
-MCP-FU-001,Office Chair,Products,Nos,1,Adjustable ergonomic office chair.
-MCP-FU-002,Office Desk,Products,Nos,1,Standard office desk.
-MCP-FU-003,Mobile Pedestal,Products,Nos,1,Mobile drawer pedestal for office desks.
-MCP-FU-004,Bookshelf,Products,Nos,1,Five-level office bookshelf.
-MCP-WH-001,Storage Box Small,Products,Nos,1,Small plastic warehouse storage box.
-MCP-WH-002,Storage Box Large,Products,Nos,1,Large plastic warehouse storage box.
-MCP-WH-003,Packing Tape,Products,Nos,1,Transparent packing tape roll.
-MCP-WH-004,Shipping Label Roll,Products,Nos,1,Roll of adhesive shipping labels.
+﻿Item Code,Item Name,Item Group,Default Unit of Measure,Maintain Stock,Disabled,Reorder Level,Reorder Qty,Description
+MCP-EL-001,Wireless Mouse,Electronics,Nos,1,0,,,Compact wireless mouse for office use.
+MCP-EL-002,Mechanical Keyboard,Electronics,Nos,1,0,,,Mechanical USB keyboard with tactile switches.
+MCP-EL-003,USB-C Hub,Electronics,Nos,1,0,,,Multi-port USB-C hub for laptops.
+MCP-EL-004,27 Inch Monitor,Electronics,Nos,1,0,,,27-inch office monitor.
+MCP-EL-005,Laptop Stand,Electronics,Nos,1,0,5,10,Adjustable aluminum laptop stand.
+MCP-EL-006,USB-C Charger 65W,Electronics,Nos,1,0,,,65W USB-C power adapter.
+MCP-EL-007,Webcam Full HD,Electronics,Nos,1,0,10,20,1080p USB webcam.
+MCP-EL-008,Bluetooth Headset,Electronics,Nos,1,0,,,Wireless headset with microphone.
+MCP-EL-009,External SSD 1TB,Electronics,Nos,1,0,,,Portable 1 TB USB-C SSD.
+MCP-EL-010,Ethernet Adapter,Electronics,Nos,1,0,,,USB-C to Gigabit Ethernet adapter.
+MCP-OF-001,A4 Printer Paper,Office Supplies,Nos,1,0,,,Pack of A4 office printer paper.
+MCP-OF-002,Blue Ballpoint Pens,Office Supplies,Nos,1,0,,,Box of blue ballpoint pens.
+MCP-OF-003,Permanent Marker Set,Office Supplies,Nos,1,0,,,Set of permanent markers.
+MCP-OF-004,Sticky Notes,Office Supplies,Nos,1,0,,,Pack of colored sticky notes.
+MCP-OF-005,Document Folder,Office Supplies,Nos,1,0,,,A4 document folder for office use.
+MCP-OF-006,Desk Organizer,Office Supplies,Nos,1,0,,,Desktop organizer for stationery.
+MCP-TO-001,Cordless Drill,Tools,Nos,1,0,,,Battery-powered cordless drill.
+MCP-TO-002,Screwdriver Set,Tools,Nos,1,0,,,Multi-piece screwdriver set.
+MCP-TO-003,Digital Multimeter,Tools,Nos,1,0,,,Digital electrical multimeter.
+MCP-TO-004,Measuring Tape 5m,Tools,Nos,1,0,,,Five meter measuring tape.
+MCP-TO-005,Safety Gloves,Tools,Nos,1,0,,,Pair of general-purpose safety gloves.
+MCP-TO-006,Protective Goggles,Tools,Nos,1,0,,,Protective safety goggles.
+MCP-FU-001,Office Chair,Furniture,Nos,1,0,,,Adjustable ergonomic office chair.
+MCP-FU-002,Office Desk,Furniture,Nos,1,0,,,Standard office desk.
+MCP-FU-003,Mobile Pedestal,Furniture,Nos,1,0,,,Mobile drawer pedestal for office desks.
+MCP-FU-004,Bookshelf,Furniture,Nos,1,0,2,4,Five-level office bookshelf.
+MCP-WH-001,Storage Box Small,Warehouse Supplies,Nos,1,0,,,Small plastic warehouse storage box.
+MCP-WH-002,Storage Box Large,Warehouse Supplies,Nos,1,0,,,Large plastic warehouse storage box.
+MCP-WH-003,Packing Tape,Warehouse Supplies,Nos,1,0,,,Transparent packing tape roll.
+MCP-WH-004,Shipping Label Roll,Warehouse Supplies,Nos,1,0,,,Roll of adhesive shipping labels.
+MCP-EL-011,Wireless Mouse Pro,Electronics,Nos,1,0,,,Ergonomic wireless mouse with rechargeable battery.
+MCP-EL-012,Docking Station,Electronics,Nos,1,0,,,USB-C docking station with two display outputs.
+MCP-EL-013,VGA Adapter,Electronics,Nos,1,1,,,USB-C to VGA adapter (discontinued).

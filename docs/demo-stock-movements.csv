@@ -1,0 +1,26 @@
+Key,Days Ago,Type,Item Code,Qty,From,To,Rate
+M01,55,Material Issue,MCP-EL-001,10,stores,,
+M02,52,Material Transfer,MCP-EL-004,4,stores,finished,
+M03,50,Material Issue,MCP-OF-001,30,stores,,
+M04,47,Material Transfer,MCP-WH-004,20,stores,finished,
+M05,45,Material Issue,MCP-EL-008,5,stores,,
+M06,42,Material Receipt,MCP-EL-003,10,,stores,34.5
+M07,40,Material Issue,MCP-EL-001,6,stores,,
+M08,38,Material Transfer,MCP-EL-010,12,stores,finished,
+M09,35,Material Issue,MCP-TO-005,25,stores,,
+M10,33,Material Issue,MCP-WH-003,40,stores,,
+M11,30,Material Transfer,MCP-OF-002,25,stores,finished,
+M12,28,Material Issue,MCP-EL-006,8,stores,,
+M13,26,Material Issue,MCP-WH-004,5,finished,,
+M14,24,Material Transfer,MCP-EL-001,8,stores,finished,
+M15,21,Material Issue,MCP-EL-002,4,stores,,
+M16,19,Material Receipt,MCP-OF-001,60,,stores,4.8
+M17,17,Material Issue,MCP-EL-011,3,stores,,
+M18,15,Material Issue,MCP-EL-004,2,finished,,
+M19,13,Material Issue,MCP-OF-001,45,stores,,
+M20,11,Material Transfer,MCP-WH-001,30,stores,finished,
+M21,9,Material Issue,MCP-FU-001,2,stores,,
+M22,7,Material Issue,MCP-EL-001,3,finished,,
+M23,5,Material Issue,MCP-WH-004,12,stores,,
+M24,3,Material Receipt,MCP-EL-008,10,,stores,79
+M25,1,Material Issue,MCP-EL-003,7,stores,,

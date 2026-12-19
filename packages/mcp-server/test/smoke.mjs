@@ -28,10 +28,10 @@ try {
       assert.equal(data.itemName, 'Wireless Mouse');
       assert.equal(data.isStockItem, true);
     } else {
-      // Checks the stated demo quantity across returned warehouses; no warehouse name is hard-coded.
+      // Demo quantity after the seeded movements (docs/demo-data.md): 24 + 5 in two warehouses.
       assert.ok(data.warehouses.length > 0, 'The demo item has no inventory records.');
-      assert.equal(data.warehouses.reduce((sum, row) => sum + row.actualQty, 0), 48);
-      assert.equal(data.warehouses.reduce((sum, row) => sum + row.projectedQty, 0), 48);
+      assert.equal(data.warehouses.reduce((sum, row) => sum + row.actualQty, 0), 29);
+      assert.equal(data.warehouses.reduce((sum, row) => sum + row.projectedQty, 0), 29);
       assert.equal(data.warehouses.reduce((sum, row) => sum + row.reservedQty, 0), 0);
     }
     console.log(`PASS: ${name}(${itemCode}).`);
@@ -39,7 +39,7 @@ try {
   const listed = await call('list_products', { itemGroup: found.itemGroup, limit: 50 });
   assert.ok(!listed.isError, text(listed));
   assert.ok(listed.structuredContent.products.some(product => product.itemCode === itemCode));
-  const stock = await call('search_inventory', { minQuantity: 48, maxQuantity: 48, limit: 50 });
+  const stock = await call('search_inventory', { minQuantity: 29, maxQuantity: 29, limit: 50 });
   assert.ok(!stock.isError, text(stock));
   assert.ok(stock.structuredContent.products.some(product => product.itemCode === itemCode && product.hasBinRecords));
   console.log('PASS: product listing and aggregated actual stock.');

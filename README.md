@@ -127,11 +127,16 @@ web-technologies-mcp-erp/
 ├── scripts/
 │   ├── lib/
 │   ├── setup-erpnext.sh
+│   ├── start-all.sh
 │   ├── start-erpnext.sh
 │   ├── stop-erpnext.sh
-│   └── reset-erpnext.sh
+│   ├── reset-erpnext.sh
+│   ├── seed-demo-data.sh
+│   └── setup-chat-widget.sh
 │
 ├── docs/
+│   ├── demo-data.md
+│   ├── *.csv
 │   ├── migration-ofbiz-to-erpnext.md
 │   ├── setup-erpnext.md
 │   └── archive/
@@ -234,6 +239,14 @@ http://localhost:8080
 
 Log in using the configured administrator credentials and complete the ERPNext setup wizard if necessary.
 
+After the setup wizard, load the workshop demo data (items, prices, stock in two warehouses and dated stock movements from the CSVs in `docs/`):
+
+```bash
+./scripts/seed-demo-data.sh
+```
+
+The script is safe to run repeatedly: existing data is kept. [docs/demo-data.md](docs/demo-data.md) describes the data set, its edge cases, the optional prompt-injection item (`--with-injection`) and example questions with expected answers.
+
 ## Starting and stopping ERPNext
 
 Start the environment:
@@ -241,6 +254,16 @@ Start the environment:
 ```bash
 ./scripts/start-erpnext.sh
 ```
+
+Or start ERPNext together with the chat. The script builds the chat image (chat host, MCP server and chat UI), starts it as the Compose service `chat` (profile `chat`), enables the chat button in ERPNext and prints the chat URL (`http://localhost:3000` by default):
+
+```bash
+./scripts/start-all.sh
+```
+
+The chat needs `ERPNEXT_API_KEY`, `ERPNEXT_API_SECRET` and the NIM settings in `.env`. Without them ERPNext still starts with `start-erpnext.sh`; only the chat is skipped. Inside Docker the MCP server reaches ERPNext at `http://frontend:8080`; the browser keeps using `ERPNEXT_BASE_URL`. A self-hosted NIM on your machine is reachable from the container as `http://host.docker.internal:<port>/v1`, not `localhost`.
+
+Chat logs: `docker compose logs -f --tail=100 chat`. After code changes, `start-all.sh` rebuilds the image.
 
 Check the container status:
 
@@ -266,7 +289,7 @@ Stop the environment:
 ./scripts/stop-erpnext.sh
 ```
 
-Stopping the environment does not delete the ERPNext dataset.
+This also stops the chat container. Stopping the environment does not delete the ERPNext dataset.
 
 The database, site data and other persistent runtime data are stored in named Docker volumes and are restored when the environment is started again.
 

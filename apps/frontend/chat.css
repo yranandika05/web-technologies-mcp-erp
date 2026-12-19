@@ -1,0 +1,178 @@
+/* Colours follow the ERPNext desk. Inside ERPNext the launcher (erpnext-launcher.js) sends the
+   current ERPNext theme and its CSS variables; chat.js applies them. These values are only the
+   defaults (ERPNext light/dark) for loading and for running the chat on its own. */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --text: #171717;
+  --muted: #525252;
+  --border: #ededed;
+  --accent: #171717;
+  --accent-text: #ffffff;
+  --user-bg: #f3f3f3;
+  --error: #ce2c2c;
+  --error-bg: #fff5f5;
+  --code-bg: #f8f8f8;
+  --radius: 8px;
+  --font: "InterVariable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #171717;
+  --surface: #232323;
+  --text: #f8f8f8;
+  --muted: #c7c7c7;
+  --border: #2e2e2e;
+  --accent: #f8f8f8;
+  --accent-text: #171717;
+  --user-bg: #2e2e2e;
+  --error: #ff7575;
+  --error-bg: #3a2020;
+  --code-bg: #1c1c1c;
+  color-scheme: dark;
+}
+
+/* Fallback when the chat runs on its own (no theme from ERPNext). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #171717;
+    --surface: #232323;
+    --text: #f8f8f8;
+    --muted: #c7c7c7;
+    --border: #2e2e2e;
+    --accent: #f8f8f8;
+    --accent-text: #171717;
+    --user-bg: #2e2e2e;
+    --error: #ff7575;
+    --error-bg: #3a2020;
+    --code-bg: #1c1c1c;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.5 var(--font);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+h1 { margin: 0; font-size: 16px; }
+.subtitle { margin: 0; color: var(--muted); font-size: 12px; }
+
+.servers {
+  padding: 8px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+.servers summary { cursor: pointer; }
+.servers ul { margin: 6px 0 0; padding-left: 18px; }
+.servers .down { color: var(--error); }
+.servers code { font-size: 11px; }
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hint { color: var(--muted); text-align: center; margin: auto 0; }
+
+.message {
+  max-width: 85%;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.message.user { align-self: flex-end; background: var(--user-bg); border-color: transparent; }
+.message.assistant { align-self: flex-start; }
+.message.error { align-self: flex-start; color: var(--error); background: var(--error-bg); border-color: transparent; }
+.message.pending { color: var(--muted); font-style: italic; }
+
+/* Assistant answers rendered from Markdown (markdown.js) */
+.message.markdown { white-space: normal; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown p, .markdown ul, .markdown ol, .markdown pre, .markdown > div { margin: 0 0 8px; }
+.markdown ul, .markdown ol { padding-left: 20px; }
+.markdown h3, .markdown h4, .markdown h5, .markdown h6 { margin: 12px 0 6px; font-size: 14px; }
+.markdown code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--code-bg); padding: 1px 4px; border-radius: 4px; }
+.markdown pre { background: var(--code-bg); padding: 8px; border-radius: var(--radius); overflow-x: auto; white-space: pre; }
+.markdown pre code { padding: 0; background: none; }
+.markdown > div { overflow-x: auto; }
+.markdown table { border-collapse: collapse; font-size: 12px; }
+.markdown th, .markdown td { border: 1px solid var(--border); padding: 4px 8px; text-align: left; }
+.markdown th { background: var(--code-bg); }
+.markdown a { color: var(--accent); }
+
+/* Tool calls made via MCP while answering */
+.steps { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; white-space: normal; }
+.step { font-size: 12px; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; }
+.step summary { cursor: pointer; color: var(--muted); }
+.step.failed summary { color: var(--error); }
+.step pre {
+  margin: 6px 0 2px;
+  padding: 6px;
+  background: var(--code-bg);
+  border-radius: 4px;
+  max-height: 200px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 11px;
+}
+
+.composer {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+textarea {
+  flex: 1;
+  resize: none;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: wait; }
+button.secondary { background: transparent; color: var(--muted); border: 1px solid var(--border); font-weight: 400; }

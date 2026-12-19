@@ -122,6 +122,37 @@ services:
     <<: *runtime
     command: [bench, schedule]
 
+  # MCP chat host with the ERPNext MCP server. Optional: needs NIM and ERPNext API keys in .env.
+  # Start with scripts/start-all.sh (or: docker compose --profile chat up -d --build).
+  chat:
+    profiles: [chat]
+    build:
+      context: .
+      dockerfile: apps/host/Dockerfile
+    image: mcp-erpnext-chat:local
+    restart: unless-stopped
+    environment:
+      # Inside the network the MCP server reaches ERPNext via the frontend service;
+      # the browser keeps using the public URL (allowed to embed the chat).
+      ERPNEXT_BASE_URL: http://frontend:8080
+      ERPNEXT_PUBLIC_URL: ${ERPNEXT_BASE_URL:-http://localhost:8080}
+      ERPNEXT_API_KEY: ${ERPNEXT_API_KEY:-}
+      ERPNEXT_API_SECRET: ${ERPNEXT_API_SECRET:-}
+      NIM_BASE_URL: ${NIM_BASE_URL:-}
+      NIM_API_KEY: ${NIM_API_KEY:-}
+      NIM_MODEL: ${NIM_MODEL:-}
+    ports:
+      - '127.0.0.1:${CHAT_HOST_PORT:-3000}:3000'
+    depends_on:
+      frontend:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/status').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      start_period: 20s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   db-data:
   sites:

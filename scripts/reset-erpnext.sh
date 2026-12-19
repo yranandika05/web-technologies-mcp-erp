@@ -17,6 +17,6 @@ if [[ "$confirmation" != RESET ]]; then
   echo "Reset cancelled; no data was removed."
   exit 1
 fi
-compose --profile setup down --volumes
+compose --profile setup --profile chat down --volumes
 bash "$SCRIPT_DIR/setup-erpnext.sh"
 bash "$SCRIPT_DIR/start-erpnext.sh"

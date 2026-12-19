@@ -80,7 +80,7 @@ npm run test:live
 
 `npm test` uses Node's test runner, a loopback mock ERP server and the official test-only `@modelcontextprotocol/client` **2.4.0**. It launches the built server over stdio and checks all six tools, pagination, inventory scope limits, argument validation, HTTP errors, credential redaction, modern metadata and legacy rejection. It needs loopback access and runs independently of ERPNext.
 
-`npm run test:live` performs read-only checks against the configured ERPNext site. It expects the demo Wireless Mouse (`MCP-EL-001`) and its baseline totals of 48 actual, 48 projected and 0 reserved. It verifies name resolution, listing, both inventory lookups, and price lookup when the API user has the required access. An empty `Item Price` page passes. A permission error is reported as a skipped pricing check. The missing-item check assumes `__MCP_SMOKE_MISSING_ITEM__` is absent.
+`npm run test:live` uses the root `.env` against the real ERPNext instance, through the same stdio server. It expects the prepared demo Item `MCP-EL-001` to be **Wireless Mouse**, a stock Item, with totals of **29 actual**, **29 projected** and **0 reserved** units across returned warehouses (after the seeded stock movements, see [docs/demo-data.md](../../docs/demo-data.md)). These assertions live only in the test, not in the tools. If the dataset changes, review the assertions. The missing-item check assumes `__MCP_SMOKE_MISSING_ITEM__` does not exist. It verifies name resolution, listing, both inventory lookups, and price lookup when the API user has the required access. An empty `Item Price` page passes. A permission error is reported as a skipped pricing check. It also checks empty-code rejection and empty inventory for that missing code. The smoke test performs no writes and prints pass/fail summaries rather than credentials or complete ERP documents. A successful scripted test does not test LLM tool selection; use the [chat examples](../../README.md#6-test-the-complete-mcp-flow) for that separate check.
 
 ## Manual Unsloth Desktop checklist
 
@@ -90,7 +90,7 @@ npm run test:live
 
 | German question | Expected tool behavior |
 | --- | --- |
-| Wie viele Wireless Mäuse haben wir auf Lager? | `search_products` for `Wireless Mouse`, then `get_product_inventory` with returned `MCP-EL-001`. The unchanged demo has 48 actual units. |
+| Wie viele Wireless Mäuse haben wir auf Lager? | `search_products` for `Wireless Mouse`, then `get_product_inventory` with returned `MCP-EL-001`. After the seeded movements the demo has 29 actual units (24 + 5). |
 | Wie viel Bestand haben wir von der kabellosen Maus? | Verify whether the model translates the synonym to a catalogue term and uses the returned code. If unresolved, report the missing match. |
 | Was ist eine Wireless Mouse für ein Produkt? | `search_products` then `get_product_information`. Use the ERPNext description and group. |
 | Welche USB-C-Produkte haben wir? | `search_products` for `USB-C`. Expect multiple name/code matches in the demo. For an ambiguous single-product question, ask which candidate the user means. |
