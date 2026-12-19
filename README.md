@@ -1,5 +1,7 @@
 # Web Technologies – MCP ERP Integration
 
+> **Übungsversion (Branch `uebung/ausgangsversion`).** Der MCP-Server registriert hier noch keine Tools. `packages/mcp-server/src/tools/get-product-inventory.ts` ist das Gerüst für Übung 2, die Hilfsfunktionen liegen in `src/erpnext.ts` und `src/tools/result.ts`. Eigene Tools werden in `packages/mcp-server/src/index.ts` registriert. Die vollständige Implementierung mit allen Tools liegt auf `main`. Die übrigen Abschnitte beschreiben den Stand von `main`.
+
 A prototype and workshop preparation project demonstrating how an AI application can access ERP functionality through the **Model Context Protocol (MCP)**, using **ERPNext** as the example ERP system.
 
 The project is developed as technical preparation for a Web Technologies workshop (*Schulung*). Its purpose is to provide a working reference implementation of an MCP-based ERP integration and to serve as a technical basis for later exercise preparation.

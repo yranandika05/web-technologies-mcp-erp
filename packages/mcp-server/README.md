@@ -1,5 +1,7 @@
 # ERPNext MCP Server
 
+> **Übungsversion:** Auf diesem Branch sind noch keine Tools registriert; die Tool-Beschreibungen unten gelten für `main`. `npm test` und `npm run test:live` prüfen hier nur Start, MCP-Revision und die Verbindung zu ERPNext.
+
 A small read-only TypeScript server. It calls the Frappe REST API directly using `src/erpnext.ts`; there is no separate ERP adapter package or application-side Host/Client here.
 
 ```text
