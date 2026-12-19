@@ -255,11 +255,15 @@ Start the environment:
 ./scripts/start-erpnext.sh
 ```
 
-Or start ERPNext together with the chat (builds the MCP server and the chat host, enables the chat button and runs the host in the foreground; Ctrl+C stops only the host):
+Or start ERPNext together with the chat. The script builds the chat image (chat host, MCP server and chat UI), starts it as the Compose service `chat` (profile `chat`), enables the chat button in ERPNext and prints the chat URL (`http://localhost:3000` by default):
 
 ```bash
 ./scripts/start-all.sh
 ```
+
+The chat needs `ERPNEXT_API_KEY`, `ERPNEXT_API_SECRET` and the NIM settings in `.env`. Without them ERPNext still starts with `start-erpnext.sh`; only the chat is skipped. Inside Docker the MCP server reaches ERPNext at `http://frontend:8080`; the browser keeps using `ERPNEXT_BASE_URL`. A self-hosted NIM on your machine is reachable from the container as `http://host.docker.internal:<port>/v1`, not `localhost`.
+
+Chat logs: `docker compose logs -f --tail=100 chat`. After code changes, `start-all.sh` rebuilds the image.
 
 Check the container status:
 
@@ -285,7 +289,7 @@ Stop the environment:
 ./scripts/stop-erpnext.sh
 ```
 
-Stopping the environment does not delete the ERPNext dataset.
+This also stops the chat container. Stopping the environment does not delete the ERPNext dataset.
 
 The database, site data and other persistent runtime data are stored in named Docker volumes and are restored when the environment is started again.
 

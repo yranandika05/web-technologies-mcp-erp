@@ -1,26 +1,28 @@
 #!/usr/bin/env bash
-# Starts ERPNext, enables the chat button and runs the MCP chat host in the foreground.
-# Ctrl+C stops only the chat host; stop ERPNext with scripts/stop-erpnext.sh.
-# Run setup-erpnext.sh once before. Usage: scripts/start-all.sh
+# Starts ERPNext and the MCP chat host in Docker (Compose profile "chat") and enables the chat button.
+# Needs ERPNEXT_API_KEY/SECRET and NIM settings in .env. Run setup-erpnext.sh once before.
+# Stop everything with scripts/stop-erpnext.sh. Usage: scripts/start-all.sh
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+source "$SCRIPT_DIR/lib/erpnext-common.sh"
 [[ $# -eq 0 ]] || { echo "Usage: $0" >&2; exit 2; }
-for tool in node npm; do
-  command -v "$tool" >/dev/null 2>&1 || { echo "$tool is missing. Install Node.js and retry." >&2; exit 1; }
-done
+check_docker
+check_config
 
 # Build first: a compile error should show up before the long ERPNext start.
-for package in packages/mcp-server apps/host; do
-  echo "Building $package ..."
-  cd "$PROJECT_ROOT/$package"
-  [[ -d node_modules ]] || npm ci
-  npm run --silent build
-done
+echo "Building the chat image ..."
+compose --profile chat build chat
 
 "$SCRIPT_DIR/start-erpnext.sh"
+
+echo "Starting the chat host ..."
+if ! compose --profile chat up -d --wait --wait-timeout 120 chat; then
+  compose --profile chat logs --tail=30 chat >&2
+  echo "The chat host did not start. Check the log above and the NIM/ERPNext settings in .env." >&2
+  exit 1
+fi
 "$SCRIPT_DIR/setup-chat-widget.sh"
 
-echo "Starting the chat host (Ctrl+C to stop) ..."
-cd "$PROJECT_ROOT/apps/host"
-exec node dist/index.js
+port="$(compose config --environment | sed -n 's/^CHAT_HOST_PORT=//p')"
+echo "Chat:   http://localhost:${port:-3000}"
+echo "Logs:   docker compose logs -f --tail=100 chat"

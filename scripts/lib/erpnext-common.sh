@@ -31,7 +31,7 @@ check_config() {
     exit 1
   fi
   # Quiet validation avoids printing resolved secrets.
-  compose --profile setup config --quiet
+  compose --profile setup --profile chat config --quiet
 }
 
 start_dependencies() {

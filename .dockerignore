@@ -1,0 +1,12 @@
+# Build context of apps/host/Dockerfile: keep secrets, local builds and data out of the image.
+**/node_modules
+**/dist
+**/test
+.env
+.env.*
+!.env.example
+.git
+.local
+docs
+docker
+scripts
