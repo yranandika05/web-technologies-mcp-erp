@@ -471,7 +471,7 @@ await test('missing credentials fail at startup without stdout or secrets', asyn
   assert.ok(!stderr.includes('not-for-output'));
 });
 
-await test('legacy initialization is rejected instead of silently using an older MCP revision', { timeout: 10_000 }, async t => {
+await test('legacy initialization from an older MCP client such as Claude Desktop is served', { timeout: 10_000 }, async t => {
   const child = spawn(process.execPath, [fileURLToPath(new URL('../dist/index.js', import.meta.url))], {
     env: { ...process.env, ERPNEXT_BASE_URL: 'http://localhost:8080', ERPNEXT_API_KEY: 'test-key', ERPNEXT_API_SECRET: 'test-secret' },
     stdio: ['pipe', 'pipe', 'pipe'],
@@ -487,9 +487,8 @@ await test('legacy initialization is rejected instead of silently using an older
   const [line] = await answer;
   const response = JSON.parse(line);
   assert.equal(response.id, 1);
-  assert.ok(response.error);
-  assert.match(JSON.stringify(response.error), /2026-07-28/);
-  assert.equal(response.result, undefined);
+  assert.equal(response.error, undefined);
+  assert.equal(response.result.protocolVersion, '2025-11-25');
   const closed = once(child, 'close');
   child.stdin.end();
   await closed;

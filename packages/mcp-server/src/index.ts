@@ -23,7 +23,7 @@ try {
     registerProductPrices(server, config);
     return server;
   }, {
-    legacy: 'reject',
+    legacy: 'serve',
     onerror: () => console.error('MCP transport error. Check the client’s MCP revision and request format.'),
   });
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
